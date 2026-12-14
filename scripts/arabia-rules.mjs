@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.argv[2];
+function edit(p,fn){const f=path.join(root,p),s=fs.readFileSync(f,'utf8'),t=fn(s);if(t===s)throw Error('Patch did not apply: '+p);fs.writeFileSync(f,t);}
+edit('packages/engine-lib/src/configuration/Config.ts',s=>s.replace('return this._gameConfig.disabledUnits?.includes(unitType) ?? false;','return [UnitType.HydrogenBomb, UnitType.MIRV, UnitType.MIRVWarhead].includes(unitType) || (this._gameConfig.disabledUnits?.includes(unitType) ?? false);').replace('return { inner: 12, outer: 30 };','return { inner: 4, outer: 10 };'));
+edit('packages/engine/src/execution/NukeExecution.ts',s=>s.replace('        owner.relinquish(tile);','        // Conventional strike: retain territory ownership.').replace(/      \/\/ Queue land tiles for batched water conversion[\s\S]*?mg.queueNukeImpact\(tile\);/,'      // Conventional missile: no permanent terrain or radiation effects.'));
+edit('src/client/SinglePlayerModal.ts',s=>s.replace('bots: 400,','bots: 70,').replace('disabledUnits: [] as UnitType[],','disabledUnits: [UnitType.HydrogenBomb, UnitType.MIRV] as UnitType[],').replace('const custom =\n      download === undefined || typeof download === "string" ? null : download;','const custom = false as boolean ? (download === undefined || typeof download === "string" ? null : download) : null;').replace('? { gameMap: this.selectedMap }','? { gameMap: GameMapType.World }').replace('...(this.waterNukes ? { waterNukes: true } : {}),','').replace(/\.\.\.\(this\.doomsdayClock\s*\?\s*\{\s*doomsdayClock:\s*\{\s*enabled: true,\s*speed: this\.doomsdayClockSpeed,\s*\},\s*\}\s*:\s*\{\}\),/,''));
+edit('src/client/components/map/MapPicker.ts',s=>s.replace('  listedMaps,','  listedMaps as originalListedMaps,').replace('const randomMap =','const listedMaps = originalListedMaps.filter(m => m.type === GameMapType.World);\nconst randomMap ='));
+for(const lang of ['en','ar']){
+ const p=path.join(root,'resources/lang',lang+'.json'), obj=JSON.parse(fs.readFileSync(p,'utf8'));
+ function walk(o){for(const k of Object.keys(o)){if(o[k]&&typeof o[k]==='object')walk(o[k]);else if(typeof o[k]==='string'){let v=o[k];if(lang==='en')v=v.replace(/atom bombs?/gi,m=>m.endsWith('s')?'conventional missiles':'conventional missile').replace(/hydrogen bombs?/gi,'disabled missile').replace(/nuclear fallout/gi,'impact effects');else v=v.replace(/قنبلة نووية|قنبلة ذرية|القنبلة النووية|القنبلة الذرية/g,'صاروخ تقليدي').replace(/قنبلة هيدروجينية/g,'صاروخ معطّل');o[k]=v;if(k==='atom_bomb'||k==='build_atom_bomb')o[k]=lang==='ar'?'صاروخ تقليدي':'Conventional missile';if(k==='build_atom_bomb_desc')o[k]=lang==='ar'?'ضربة محدودة ضد الوحدات والقوات، لا تدمر الأرض.':'Limited conventional strike against units and troops; terrain remains intact.';}}}
+ walk(obj);if(obj.map)obj.map.world=lang==='ar'?'شبه الجزيرة العربية':'Arabian Peninsula';
+ if(obj.main)obj.main.title='مجد | MAJD';fs.writeFileSync(p,JSON.stringify(obj,null,2));
+}
+const p=path.join(root,'src/client/render/gl/render-settings.json'),o=JSON.parse(fs.readFileSync(p,'utf8'));o.fx.nukeRadiusAtom=10;o.passEnabled.falloutBloom=false;o.passEnabled.falloutLight=false;fs.writeFileSync(p,JSON.stringify(o,null,2));
+console.log('MAJD Arabia rules applied');
