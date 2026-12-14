@@ -15,9 +15,53 @@ for(const lang of ['en','ar']){
 const p=path.join(root,'src/client/render/gl/render-settings.json'),o=JSON.parse(fs.readFileSync(p,'utf8'));o.fx.nukeRadiusAtom=10;o.passEnabled.falloutBloom=false;o.passEnabled.falloutLight=false;fs.writeFileSync(p,JSON.stringify(o,null,2));
 console.log('MAJD Arabia rules applied');
 
-const regionalNames = {
-"الرياض":"Riyadh","مكة المكرمة":"Makkah","المدينة المنورة":"Madinah","المنطقة الشرقية":"Eastern Province","القصيم":"Al Qassim","حائل":"Hail","الجوف":"Al Jawf","تبوك":"Tabuk","الحدود الشمالية":"Northern Borders","عسير":"Asir","جازان":"Jazan","نجران":"Najran","الباحة":"Al Bahah","الكويت":"Kuwait","البحرين":"Bahrain","قطر":"Qatar","أبوظبي":"Abu Dhabi","دبي":"Dubai","الشارقة":"Sharjah","الفجيرة":"Fujairah","مسقط":"Muscat","نزوى":"Nizwa","ظفار":"Dhofar","مسندم":"Musandam","صنعاء":"Sanaa","عدن":"Aden","حضرموت":"Hadramaut","مأرب":"Marib","المهرة":"Al Mahrah","تعز":"Taiz","الحديدة":"Hudaydah","صعدة":"Saada","جدة":"Jeddah","الطائف":"Taif","ينبع":"Yanbu","العلا":"Al Ula","أملج":"Umluj","الوجه":"Al Wajh","ضباء":"Duba","حقل":"Haql","دومة الجندل":"Dumat Al Jandal","القريات":"Qurayyat","طبرجل":"Tabarjal","رفحاء":"Rafha","طريف":"Turaif","بقعاء":"Baqaa","الغزالة":"Ghazalah","عنيزة":"Unaizah","الرس":"Ar Rass","المذنب":"Al Mithnab","البكيرية":"Bukayriyah","الدوادمي":"Dawadmi","شقراء":"Shaqra","عفيف":"Afif","القويعية":"Quwayiyah","المجمعة":"Majmaah","الزلفي":"Zulfi","الغاط":"Al Ghat","ضرما":"Dhurma","المزاحمية":"Muzahimiyah","الخرج":"Al Kharj","حوطة بني تميم":"Hawtat Bani Tamim","الأفلاج":"Al Aflaj","السليل":"As Sulayyil","وادي الدواسر":"Wadi Al Dawasir","رماح":"Rumah","حريملاء":"Huraymila","ثادق":"Thadiq","الدرعية":"Diriyah","الدمام":"Dammam","الخبر":"Khobar","القطيف":"Qatif","الجبيل":"Jubail","الأحساء":"Al Ahsa","بقيق":"Abqaiq","النعيرية":"Nairiyah","الخفجي":"Khafji","حفر الباطن":"Hafar Al Batin","رأس تنورة":"Ras Tanura","خميس مشيط":"Khamis Mushait","بيشة":"Bisha","النماص":"Al Namas","محايل":"Muhayil","بلقرن":"Balqarn","ظهران الجنوب":"Dhahran Al Janub","شرورة":"Sharurah","صامطة":"Samtah","صبيا":"Sabya","أبو عريش":"Abu Arish","فرسان":"Farasan","الدرب":"Al Darb","المخواة":"Mikhwah","بلجرشي":"Baljurashi","قلوة":"Qilwah","المندق":"Al Mandaq","صلالة":"Salalah","صور":"Sur","صحار":"Sohar","البريمي":"Buraimi","عبري":"Ibri","الرستاق":"Rustaq","خصب":"Khasab","إبراء":"Ibra","الدقم":"Duqm","ثمريت":"Thumrait","العين":"Al Ain","عجمان":"Ajman","رأس الخيمة":"Ras Al Khaimah","أم القيوين":"Umm Al Quwain","خورفكان":"Khor Fakkan","الرويس":"Ruwais","الوكرة":"Al Wakrah","الخور":"Al Khor","الشمال":"Al Shamal","الريان":"Al Rayyan","الجهراء":"Al Jahra","الأحمدي":"Al Ahmadi","الفروانية":"Farwaniya","المحرق":"Muharraq","الرفاع":"Riffa","إب":"Ibb","ذمار":"Dhamar","رداع":"Radaa","سيئون":"Seiyun","تريم":"Tarim","المكلا":"Mukalla","زنجبار":"Zinjibar","لحج":"Lahj","الضالع":"Dhale","حجة":"Hajjah","عمران":"Amran","البيضاء":"Al Bayda","عتق":"Ataq","شبوة":"Shabwah","سقطرى":"Socotra"};
-edit('src/client/render/gl/passes/name-pass/index.ts',s=>s.replace('const name = slot.static.displayName;', 'const regionalNames: Record<string,string> = '+JSON.stringify(regionalNames)+';\n        const name = regionalNames[slot.static.displayName] ?? slot.static.displayName.replace(/[^\\x20-\\x7E]/g, "?");'));
+// Arabic names are shaped by the browser's native text renderer, not the Latin GPU atlas.
+edit('src/client/render/gl/passes/name-pass/index.ts',s=>s.replace('  private gl: WebGL2RenderingContext;', '  private arabicCanvas: HTMLCanvasElement | null = null;\n  private gl: WebGL2RenderingContext;').replace('const name = slot.static.displayName;', 'const rawName = slot.static.displayName;\n        const name = /[^\\x20-\\x7E]/.test(rawName) ? " ".repeat(Math.max(1,rawName.length)) : rawName;').replace('    this.iconProgram.draw(cameraMatrix, this.settings, this.vao, fadeOwnerID);','    this.iconProgram.draw(cameraMatrix, this.settings, this.vao, fadeOwnerID);\n    this.drawArabicNames(cameraMatrix);').replace('  dispose(): void {', `  private drawArabicNames(m: Float32Array): void {
+    const base = this.gl.canvas;
+    if (!(base instanceof HTMLCanvasElement)) return;
+    const rect = base.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (!this.arabicCanvas) {
+      const c = document.createElement("canvas");
+      c.setAttribute("aria-hidden","true");
+      c.style.cssText = "position:fixed;pointer-events:none;z-index:5";
+      document.body.appendChild(c);
+      this.arabicCanvas = c;
+    }
+    const c = this.arabicCanvas;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width*dpr), h = Math.round(rect.height*dpr);
+    if(c.width!==w || c.height!==h){c.width=w;c.height=h;}
+    c.style.left=rect.left+"px";c.style.top=rect.top+"px";
+    c.style.width=rect.width+"px";c.style.height=rect.height+"px";
+    const ctx=c.getContext("2d");
+    if(!ctx)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,rect.width,rect.height);
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";
+    const now=performance.now()/1000;
+    for(const slot of this.slots.values()){
+      const name=slot.static.displayName;
+      if(!slot.alive || !/[^\\x20-\\x7E]/.test(name))continue;
+      const t=Math.max(0,Math.min(1,1-Math.exp(-this.settings.name.lerpSpeed*(now-slot.startTime))));
+      const x=slot.srcX+(slot.tgtX-slot.srcX)*t;
+      const y=slot.srcY+(slot.tgtY-slot.srcY)*t;
+      const ws=slot.srcScale+(slot.tgtScale-slot.srcScale)*t;
+      const px=(m[0]*x+m[3]*y+m[6]+1)*rect.width/2;
+      const py=(1-m[1]*x-m[4]*y-m[7])*rect.height/2;
+      const size=this.nameWorldScale(ws)*this.fontBase*Math.hypot(m[0],m[3])*rect.width/2;
+      if(size<7 || px< -100 || px>rect.width+100 || py< -30 || py>rect.height+30)continue;
+      const font=Math.min(72,Math.max(9,size));
+      ctx.font="700 "+font+"px Arial, sans-serif";
+      ctx.lineWidth=Math.max(1.5,font*0.10);
+      ctx.strokeStyle="rgba(16,26,33,0.90)";ctx.fillStyle="#fff8df";
+      ctx.strokeText(name,px,py);ctx.fillText(name,px,py);
+    }
+  }
+
+  dispose(): void {
+    this.arabicCanvas?.remove();
+    this.arabicCanvas=null;`));
 edit('src/client/render/gl/passes/fx-pass/FxSpritePass.ts',s=>s.replace('this.spawnNukeSprites(x, y, nukeRadius, now, unit.pos);','this.pushFx(x, y, FX_UNIT_EXPLOSION, now);\n        this.pushFx(x, y, FX_MINI_EXPLOSION, now);'));
 const iconDir=path.join(root,'resources/images');
 const missile=(color)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="'+color+'"><path d="M36 4c-8 1-17 8-22 17l-8 3-3 10 11-3 4 4-3 10 10-4 3-8C37 28 44 19 44 10l-8-6z"/><path d="m11 36-7 8 10-5z"/></g><circle cx="31" cy="16" r="4" fill="#213247"/></svg>';
