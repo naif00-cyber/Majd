@@ -256,8 +256,8 @@ import path from 'node:path';
  });
  patch('src/client/components/baseComponents/Modal.ts',s=>rep(s,'              data-modal-scroll\n','              part="scroll" data-modal-scroll\n'));
  const hpath=path.join(root,'index.html');
- let h=fs.readFileSync(hpath,'utf8');
- h=h.replace('</head>',`<style>
+ let mobileHtml=fs.readFileSync(hpath,'utf8');
+ mobileHtml=mobileHtml.replace('</head>',`<style>
  body.page-open:not(.in-game) #page-single-player:not(.hidden),body.page-open:not(.in-game) #page-settings:not(.hidden){
  position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;z-index:1000!important;background:#151714;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;overflow:hidden!important;
  }
@@ -269,6 +269,6 @@ import path from 'node:path';
  #page-single-player .majd-solo-start{position:sticky;bottom:0;z-index:5;background:#20231e!important;padding:12px 16px!important}
  body.page-open:not(.in-game) .majd-source-credit{display:none!important}
  </style></head>`);
- fs.writeFileSync(hpath,h);
+ fs.writeFileSync(hpath,mobileHtml);
 
 })();
