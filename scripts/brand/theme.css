@@ -115,3 +115,42 @@ body:not(.in-game):not(.page-open):has(.majd-footer) .majd-source-credit {
   display: none !important;
 }
 .majd-home input { color: var(--majd-ink); }
+
+/* Inline pages share the home container on compact screens. Give the active
+   page the whole viewport so the Solo header cannot sit below the cover. */
+body.page-open #page-play { display: none !important; }
+.majd-home {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow: clip;
+}
+.majd-home > :is(header, section, game-mode-selector, footer) { min-width: 0; }
+.majd-header { gap: 12px; }
+.majd-header button { flex-shrink: 0; }
+.majd-play:active:not(:disabled) { transform: translateY(1px); }
+@media (max-width: 700px) {
+  .majd-home {
+    padding-inline-start: max(20px, env(safe-area-inset-right));
+    padding-inline-end: max(20px, env(safe-area-inset-left));
+  }
+  body.page-open main-layout > main { padding-inline: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .majd-home::before {
+    transform-origin: center;
+    animation: majd-cover-motion 13s ease-in-out infinite alternate;
+  }
+  .majd-hero, .majd-identity, .majd-actions {
+    animation: majd-menu-arrival 420ms ease-out both;
+  }
+  .majd-identity { animation-delay: 60ms; }
+  .majd-actions { animation-delay: 100ms; }
+}
+@keyframes majd-cover-motion {
+  from { transform: scale(1); }
+  to { transform: scale(1.075) translateY(-5px); }
+}
+@keyframes majd-menu-arrival {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}

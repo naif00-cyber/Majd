@@ -128,5 +128,16 @@
     "tab_display": "العرض",
     "tab_keybinds": "الاختصارات",
     "tab_crowd_control": "التحكم بالحشود"
+  },
+  "main": {
+    "solo": "مباراة فردية",
+    "play": "العب",
+    "settings": "الإعدادات",
+    "menu": "القائمة",
+    "quit": "الخروج من المباراة"
+  },
+  "single_modal": {
+    "sign_in_for_achievements": "سجّل الدخول لحفظ الإنجازات",
+    "max_timer_invalid": "أدخل مدة بين دقيقة و١٢٠ دقيقة."
   }
 }
