@@ -2,8 +2,8 @@ import io,json,sys,urllib.request,urllib.parse,time
 from pathlib import Path
 from PIL import Image,ImageDraw
 root=Path(sys.argv[1]); dest=root/'map-generator/assets/maps/world'
-W,H=2048,1536
-west,south,east,north=32,11,61,34
+W,H=2560,1920
+west,south,east,north=30,10,63,35
 def get(url):
  for i in range(3):
   try:
@@ -51,6 +51,7 @@ for name,lon,lat,flag in places:
  cand=[(dx*dx+dy*dy,x+dx,y+dy) for dx in range(-16,17) for dy in range(-16,17) if 0<=x+dx<W and 0<=y+dy<H and mp[x+dx,y+dy]]
  if cand:
   _,xx,yy=min(cand); meta['nations'].append({'name':name,'flag':flag,'coordinates':[xx,yy]})
+meta['custom_tribes']=['جدة','الطائف','ينبع','العلا','أملج','الوجه','ضباء','حقل','دومة الجندل','القريات','طبرجل','رفحاء','طريف','بقعاء','الغزالة','عنيزة','الرس','المذنب','البكيرية','الدوادمي','شقراء','عفيف','القويعية','المجمعة','الزلفي','الغاط','ضرما','المزاحمية','الخرج','حوطة بني تميم','الأفلاج','السليل','وادي الدواسر','رماح','حريملاء','ثادق','الدرعية','الدمام','الخبر','القطيف','الجبيل','الأحساء','بقيق','النعيرية','الخفجي','حفر الباطن','رأس تنورة','خميس مشيط','بيشة','النماص','محايل','بلقرن','ظهران الجنوب','شرورة','صامطة','صبيا','أبو عريش','فرسان','الدرب','المخواة','بلجرشي','قلوة','المندق','صلالة','صور','صحار','البريمي','عبري','الرستاق','خصب','إبراء','الدقم','ثمريت','العين','عجمان','رأس الخيمة','أم القيوين','خورفكان','الرويس','الوكرة','الخور','الشمال','الريان','الجهراء','الأحمدي','الفروانية','المحرق','الرفاع','إب','ذمار','رداع','سيئون','تريم','المكلا','زنجبار','لحج','الضالع','حجة','عمران','البيضاء','عتق','شبوة','سقطرى']
 meta['display_name']='شبه الجزيرة العربية';meta['description']='MAJD — Arabian Peninsula. NASA Blue Marble and Natural Earth boundaries. Fictional regional factions.'
 meta.pop('forced_modifiers',None)
 for l in meta['layers']: l['alpha']=0.94 if l['placement']=='land' else 0.7;l['nukeable']=False
