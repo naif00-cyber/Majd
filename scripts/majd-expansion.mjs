@@ -126,4 +126,52 @@ import path from 'node:path';
  fs.writeFileSync(htmlPath,h);
  for(const lang of ['en','ar']){const p=path.join(root,'resources/lang',lang+'.json'),j=JSON.parse(fs.readFileSync(p,'utf8'));if(j.main)j.main.title='مَجد';fs.writeFileSync(p,JSON.stringify(j,null,2));}
 
+
+ // This model is deterministic and shared between engine and HUD.
+ const model = [
+ 'export function majdEconomy(cities: number, factories: number, ports: number) {',
+ '  const oil = ports * 8 + factories * 3;',
+ '  const capacity = 12 + cities * 4 + factories * 2;',
+ '  const demand = 6 + cities * 2 + factories * 5 + ports * 2;',
+ '  const energy = Math.min(100, Math.floor(100 * capacity / Math.max(1,demand)));',
+ '  const income = Math.floor((factories * 45 + ports * 20 + oil * 3) * energy / 100) + (cities > 0 ? 30 : 0);',
+ '  return {oil,capacity,demand,energy,income};',
+ '}',
+ ].join('\n');
+ fs.writeFileSync(path.join(root,'packages/engine-lib/src/MajdEconomy.ts'),model);
+ patch('packages/engine/src/execution/PlayerExecution.ts',s=>{
+  s='import { majdEconomy } from "@openfront/engine-lib/MajdEconomy";\n'+s;
+  return rep(s,'const industrialIncome = BigInt(this.player.unitCount(UnitType.Factory)) * 45n + BigInt(this.player.unitCount(UnitType.Port)) * 20n;',[
+  'const completedLevels = (type: UnitType) => this.player.units(type).reduce((sum,u)=>sum+(u.isUnderConstruction()?0:u.level()),0);',
+  '    const economy = majdEconomy(completedLevels(UnitType.City),completedLevels(UnitType.Factory),completedLevels(UnitType.Port));',
+  '    const industrialIncome = BigInt(economy.income);'].join('\n'));
+ });
+ patch('src/client/hud/layers/ControlPanel.ts',s=>{
+  s='import { majdEconomy } from "@openfront/engine-lib/MajdEconomy";\n'+s;
+  const i=s.indexOf('  private renderMajdIndustry() {'),j=s.indexOf('  render() {',i);
+  if(i<0||j<0)throw Error('industry HUD anchor');
+  return s.slice(0,i)+[
+  '  private renderMajdIndustry() {',
+  '    const p=this.game?.myPlayer();',
+  '    if(!p || !p.isAlive()) return nothing;',
+  '    const cities=p.units(UnitType.City).filter(u=>!u.isUnderConstruction()).sort((a,b)=>a.id()-b.id());',
+  '    const e=majdEconomy(p.totalUnitLevels(UnitType.City),p.totalUnitLevels(UnitType.Factory),p.totalUnitLevels(UnitType.Port));',
+  '    const capital=cities[0];',
+  '    return html`<div dir="rtl" style="color:#e9d4a1;background:#102b28;border:1px solid #7b6949;border-radius:8px;padding:5px 8px;font-size:11px">',
+  '      <div style="display:flex;align-items:center;justify-content:space-between;gap:5px"><b>${p.displayName()}</b><span>${capital?"العاصمة: أول مدينة قائمة":"ابنِ مدينة لتأسيس العاصمة"}</span><button style="color:#fff" @click=${()=>{const k="majd-city-labels";localStorage.setItem(k,localStorage.getItem(k)==="off"?"on":"off");this.requestUpdate();}}>المدن</button></div>',
+  '      <div style="display:flex;justify-content:space-between;gap:5px;margin-top:5px"><span>نفط ${e.oil*10}/ث</span><span>طاقة ${e.energy}%</span><span>دخل إنتاجي +${e.income*10}/ث</span></div>',
+  '    </div>`;',
+  '  }',''].join('\n')+s.slice(j);
+ });
+ patch('src/client/SinglePlayerModal.ts',s=>{
+  s=rep(s,'@state() private majdCountryName = "";','@state() private majdCountryName = "";\n  @state() private majdColor = "#27765a";\n  @state() private majdFlag = "sa";');
+  s=rep(s,'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">',[
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px">',
+  ' <label>لون الدولة <input type="color" .value=${this.majdColor} @input=${(e:Event)=>this.majdColor=(e.target as HTMLInputElement).value} /></label>',
+  ' <label>العلم <select style="background:#183b35" .value=${this.majdFlag} @change=${(e:Event)=>this.majdFlag=(e.target as HTMLSelectElement).value}>${[["sa","السعودية"],["kw","الكويت"],["bh","البحرين"],["qa","قطر"],["ae","الإمارات"],["om","عُمان"],["ye","اليمن"],["iq","العراق"],["eg","مصر"],["jo","الأردن"],["sy","سوريا"],["ir","إيران"]].map(([id,n])=>html`<option value=${id}>${n}</option>`)}</select></label>',
+  '</div>',
+  '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">'].join('\n'));
+  return rep(s,'clanTag: this.resolveClanTag(usernameInput, this.gameMode),\n              cosmetics,','clanTag: this.resolveClanTag(usernameInput, this.gameMode),\n              cosmetics: {...cosmetics,color:{color:this.majdColor},flag:assetUrl("flags/"+this.majdFlag+".svg")},');
+ });
+
 })();
