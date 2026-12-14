@@ -74,4 +74,56 @@ import path from 'node:path';
   if(o.map)o.map.world=lang==='ar'?'جزيرة العرب والشرق الأوسط':'Arabia & Middle East';fs.writeFileSync(p,JSON.stringify(o,null,2));
  }
  console.log('MAJD expansion: fixed geographic labels, industry income, country identity, game presets, day/night');
+
+ patch('src/client/LangSelector.ts',s=>rep(s,'const userLang = this.getClosestSupportedLang(savedLang ?? browserLocale);','const userLang = this.getClosestSupportedLang(savedLang ?? (browserLocale && "ar"));').replace('    document.title = this.translateText("main.title") ?? document.title;','    document.documentElement.lang = this.currentLang;\\n    document.title = "مَجد";'.replace('\\n','\n')));
+ patch('src/client/components/PlayPage.ts',s=>{
+  s=rep(s,'  render() {','  render() {\n    if (location.hostname.endsWith("onrender.com")) return this.renderMajdHome();');
+  return rep(s,'  createRenderRoot() {',[
+   '  private renderMajdHome() {',
+   '    return html`<div id="page-play" class="majd-home" dir="rtl">',
+   '      <token-login class="absolute"></token-login><rewards-modal class="absolute"></rewards-modal>',
+   '      <header class="majd-header"><span>مَجد</span><button @click=${()=>window.showPage?.("page-settings")}>الإعدادات</button></header>',
+   '      <section class="majd-hero"><div class="majd-emblem" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#102b28"/><path fill="#d6b675" d="M116 341V190h41v-46h43v46h34v-71h44v71h34v-46h43v46h41v151H291v-57a35 35 0 0 0-70 0v57zM105 357h302v13H105z"/></svg></div><div class="majd-kicker">لعبة استراتيجية عربية</div><h1>مَجد</h1><p>ابنِ دولتك. طوّر اقتصادك. وسّع نفوذك.</p><div class="majd-version">الشرق الأوسط · التوسعة الكبرى</div></section>',
+   '      <section class="majd-identity"><label>اسم القائد</label><username-input class="block w-full h-12"></username-input></section>',
+   '      <game-mode-selector></game-mode-selector>',
+   '      <section class="majd-features"><div><b>خريطة واقعية</b><small>تضاريس وأسماء عربية</small></div><div><b>اقتصاد وحروب</b><small>مصانع وموانئ وتحالفات</small></div></section>',
+   '      <footer class="majd-footer"><a href="https://github.com/naif00-cyber/Majd">المصدر المفتوح · AGPL</a> · مبنية على OpenFront</footer>',
+   '    </div>`;',
+   '  }',
+   '  createRenderRoot() {'].join('\n'));
+ });
+ patch('src/client/GameModeSelector.ts',s=>{
+  s=rep(s,'  render() {\n    const ffa',[
+   '  render() {',
+   '    if(location.hostname.endsWith("onrender.com")) return html`<section class="majd-actions" dir="rtl">',
+   '      <button class="majd-play" ?disabled=${!this.inputValid || this.inLobby} @click=${this.openSinglePlayerModal}>ابدأ اللعب <span>←</span></button>',
+   '      <p>لعب فردي • اختر دولتك وطور اللعب</p>',
+   '      <button class="majd-secondary" @click=${()=>window.showPage?.("page-settings")}>إعدادات اللعبة</button>',
+   '    </section>`;',
+   '    const ffa'].join('\n'));
+  return rep(s,'    this.openLobbyFeed();','    if(!location.hostname.endsWith("onrender.com")) this.openLobbyFeed();');
+ });
+ patch('src/client/render/gl/passes/name-pass/index.ts',s=>rep(s,'if(size<7 || px< -100','if(size<2 || px< -100').replace('if(zoom>0.60){','if(zoom>0.14){').replace('Math.max(9,size)','Math.max(10,size)'));
+ const htmlPath=path.join(root,'index.html');let h=fs.readFileSync(htmlPath,'utf8');
+ h=h.replace('<html lang="en"','<html lang="ar"').replace('</head>',`<script>try{if(localStorage.getItem("majd-arabic-v1")!=="1"){localStorage.setItem("lang","ar");localStorage.setItem("majd-arabic-v1","1")}}catch(e){}</script>
+ <style>
+ html body:not(.in-game){background:#0b211e!important}
+ body:not(.in-game):not(.page-open) desktop-nav-bar,body:not(.in-game) homepage-promos,body:not(.in-game) steam-wishlist,body:not(.in-game) steam-wishlist-button,body:not(.in-game) desktop-status-bar,body:not(.in-game) #hex-grid{display:none!important}
+ .majd-home{font-family:Arial,sans-serif;max-width:520px;margin:0 auto;width:100%;padding:20px 18px 32px;color:#f6eddb;box-sizing:border-box}
+ .majd-header{display:flex;justify-content:space-between;align-items:center;color:#d6b675;font-size:23px;font-weight:bold}
+ .majd-header button,.majd-secondary{border:1px solid #54736a;border-radius:10px;padding:10px 16px;font-size:14px;color:#e0e8df;background:#16362e}
+ .majd-hero{text-align:center;padding:30px 10px 25px;border-bottom:1px solid #35534a;background:radial-gradient(ellipse at 50% 25%,#24483b,transparent 68%)}
+ .majd-emblem{width:100px;height:100px;margin:auto;box-shadow:0 12px 50px #0005;border:1px solid #b79b60;border-radius:20px;overflow:hidden}.majd-emblem svg{width:100%}
+ .majd-kicker{font-size:12px;color:#d6b675;margin-top:18px}.majd-hero h1{font-size:64px;font-weight:900;margin:0;line-height:1.2;color:#efd4a0}.majd-hero p{font-size:15px;color:#c7d6ca;margin:10px 0 18px}.majd-version{font-size:12px;color:#a6b9ac}
+ .majd-identity{padding:14px 0}.majd-identity label{display:block;font-size:13px;color:#c5d5c7;margin-bottom:6px}
+ .majd-actions{display:grid;gap:9px;text-align:center}.majd-play{display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:13px;background:#d6b675;color:#122b24;font-size:22px;font-weight:800;width:100%;border:1px solid #efdbac}.majd-play:disabled{opacity:.5}.majd-actions p{font-size:12px;color:#abbdb1;margin:0 0 8px}
+ .majd-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.majd-features div{padding:13px;border:1px solid #34554a;background:#102c25;border-radius:10px}.majd-features b,.majd-features small{display:block}.majd-features b{font-size:14px}.majd-features small{font-size:11px;color:#a7b9ac;margin-top:5px}
+ .majd-footer{font-size:11px;text-align:center;color:#8da399;padding:25px 0}
+ .in-game [data-control-panel]{background-color:#102b28!important}
+ .in-game unit-display button{border-color:#526f60!important}
+ @media(min-width:800px){.majd-home{padding-top:40px}.majd-hero{padding-top:45px}}
+ </style></head>`);
+ fs.writeFileSync(htmlPath,h);
+ for(const lang of ['en','ar']){const p=path.join(root,'resources/lang',lang+'.json'),j=JSON.parse(fs.readFileSync(p,'utf8'));if(j.main)j.main.title='مَجد';fs.writeFileSync(p,JSON.stringify(j,null,2));}
+
 })();
