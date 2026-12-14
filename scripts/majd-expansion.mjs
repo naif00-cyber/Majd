@@ -214,4 +214,61 @@ import path from 'node:path';
   '          if (country) return { name: country, verified: false };',
   '          return this.usernameInput?.resolvedName() ?? fallbackPlayerName();',
  ].join('\n')));
+
+ patch('src/client/GameModeSelector.ts',s=>{
+ s=rep(s,'@click=${this.openSinglePlayerModal}>ابدأ اللعب','@click=${this.openMajdSolo}>العب الآن');
+ s=rep(s,'?disabled=${!this.inputValid || this.inLobby} @click=${this.openMajdSolo}','?disabled=${this.majdOpening || this.inLobby} @click=${this.openMajdSolo}');
+ s=rep(s,'<span>←</span></button>','<span>${this.majdOpening ? "جارٍ الفتح…" : "←"}</span></button><p role="status" style="font-size:13px;color:#e6c79b">${this.majdOpenError}</p>');
+ return rep(s,'  private openSinglePlayerModal = () => this.openSinglePlayer();',[
+ '  @state() private majdOpening = false;',
+ '  @state() private majdOpenError = "";',
+ '  private openMajdSolo = async () => {',
+ '    if(this.majdOpening || this.inLobby) return;',
+ '    this.majdOpening=true; this.majdOpenError="";',
+ '    let timer: ReturnType<typeof setTimeout> | undefined;',
+ '    try {',
+ '      await Promise.race([import("./SinglePlayerModal"),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error("Modal load timeout")),12000);})]);',
+ '      const modal=document.querySelector<SinglePlayerModal>("single-player-modal");',
+ '      if(!modal || typeof modal.open!=="function") throw new Error("Missing solo panel");',
+ '      if(window.showPage) window.showPage("page-single-player"); else modal.open();',
+ '      await modal.updateComplete;',
+ '      if(!modal.isOpen()) modal.open();',
+ '      if(!modal.isOpen()) throw new Error("Solo panel did not open");',
+ '    } catch(e) {',
+ '      console.error("MAJD solo entry",e);',
+ '      window.showPage?.("page-play");',
+ '      this.majdOpenError="تعذر فتح المباراة. اضغط مرة أخرى أو حدّث الصفحة.";',
+ '    } finally { clearTimeout(timer); this.majdOpening=false; }',
+ '  };',
+ '  private openSinglePlayerModal = () => this.openSinglePlayer();'].join('\n'));
+ });
+ patch('src/client/SinglePlayerModal.ts',s=>{
+ s=rep(s,'    const nameNow = () => usernameInput?.resolvedName() ?? fallbackPlayerName();',[
+ '    const nameNow = () => usernameInput?.resolvedName() ?? fallbackPlayerName();',
+ '    if(location.hostname.endsWith("onrender.com")) {',
+ '      return {resolvedName:nameNow(),cosmetics:{}};',
+ '    }'].join('\n'));
+ s=rep(s,'  private awaitMidgameAd(): Promise<void> {','  private awaitMidgameAd(): Promise<void> {\n    if(location.hostname.endsWith("onrender.com")) return Promise.resolve();');
+ s=rep(s,'<div class="flex flex-col h-full">','<div class="flex flex-col h-full majd-solo-layout">');
+ s=rep(s,'class="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 pt-4 pb-6 mr-1 mx-auto w-full max-w-5xl"','class="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 pt-4 pb-6 mr-1 mx-auto w-full max-w-5xl majd-solo-options"');
+ s=rep(s,'class="p-6 compact:py-3 border-t border-white/10 bg-black/20 shrink-0"','class="p-6 compact:py-3 border-t border-white/10 bg-black/20 shrink-0 majd-solo-start"');
+ return s;
+ });
+ patch('src/client/components/baseComponents/Modal.ts',s=>rep(s,'              data-modal-scroll\n','              part="scroll" data-modal-scroll\n'));
+ const hpath=path.join(root,'index.html');
+ let h=fs.readFileSync(hpath,'utf8');
+ h=h.replace('</head>',`<style>
+ body.page-open:not(.in-game) #page-single-player:not(.hidden),body.page-open:not(.in-game) #page-settings:not(.hidden){
+ position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;z-index:1000!important;background:#151714;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;overflow:hidden!important;
+ }
+ #page-single-player>o-modal,#page-settings>o-modal{display:block;height:100%;min-height:0;width:100%}
+ #page-single-player o-modal::part(surface),#page-settings o-modal::part(surface){min-height:0;max-height:100%;padding-bottom:0!important}
+ #page-single-player o-modal::part(scroll),#page-settings o-modal::part(scroll){min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ #page-single-player .majd-solo-layout{height:auto!important;min-height:100%;display:flex;flex-direction:column}
+ #page-single-player .majd-solo-options{overflow:visible!important;min-height:0;flex:1 0 auto;padding-inline:clamp(12px,4vw,24px)!important}
+ #page-single-player .majd-solo-start{position:sticky;bottom:0;z-index:5;background:#20231e!important;padding:12px 16px!important}
+ body.page-open:not(.in-game) .majd-source-credit{display:none!important}
+ </style></head>`);
+ fs.writeFileSync(hpath,h);
+
 })();
