@@ -1,0 +1,132 @@
+{
+  "game_settings": {
+    "advanced_settings": "الإعدادات المتقدمة",
+    "bots": "القبائل",
+    "bots_high_warning": "الأعداد الكبيرة قد تبطئ اللعب على الأجهزة الضعيفة.",
+    "compact_map": "خريطة مدمجة",
+    "crowd_control": "التحكم بالحشود",
+    "custom_alliances": "مدة التحالف",
+    "disable_units": "تعطيل الوحدات",
+    "doomsday_clock": "عداد نهاية المباراة",
+    "gold_multiplier": "مضاعف الذهب",
+    "infinite_gold": "ذهب غير محدود",
+    "infinite_troops": "قوات غير محدودة",
+    "instant_build": "بناء فوري",
+    "max_timer": "مدة المباراة بالدقائق",
+    "mins_placeholder": "دقائق",
+    "nations": "الدول",
+    "overtime": "وقت إضافي بعد هذه المدة بالدقائق",
+    "random_spawn": "بداية عشوائية",
+    "start": "ابدأ المباراة",
+    "starting": "جارٍ بدء المباراة…",
+    "starting_gold": "ذهب البداية بالملايين",
+    "water_nukes": "السماح بالاستهداف البحري",
+    "win_threshold": "نسبة السيطرة المطلوبة للفوز"
+  },
+  "game_mode": {
+    "ffa": "الكل ضد الكل",
+    "hvn": "اللاعبون ضد الدول",
+    "teams": "الفرق"
+  },
+  "difficulty": {
+    "difficulty": "صعوبة الدول",
+    "easy": "سهل",
+    "medium": "متوسط",
+    "hard": "صعب",
+    "impossible": "مستحيل",
+    "info_label": "تفاصيل الصعوبة",
+    "info_smarts_easy": "قرارات بسيطة",
+    "info_smarts_medium": "قرارات متوسطة",
+    "info_smarts_hard": "قرارات متقدمة",
+    "info_smarts_impossible": "قرارات متقدمة جدًا",
+    "info_troops": "{percent}٪ من الحد الأقصى لقوات اللاعب",
+    "info_troops_same": "الحد الأقصى نفسه لقوات اللاعب"
+  },
+  "unit_type": {
+    "atom_bomb": "صاروخ تقليدي",
+    "boat": "قارب نقل",
+    "city": "مدينة",
+    "defense_post": "موقع دفاعي",
+    "factory": "مصنع",
+    "hydrogen_bomb": "صاروخ معطّل",
+    "mirv": "صاروخ متعدد الرؤوس",
+    "missile_silo": "منصة صواريخ",
+    "port": "ميناء",
+    "sam_launcher": "منظومة دفاع جوي",
+    "warship": "سفينة حربية"
+  },
+  "notifications": {
+    "empty": "لا توجد إشعارات جديدة",
+    "friend_request": "طلب صداقة",
+    "new_version": "صدر التحديث {version}",
+    "title": "الإشعارات",
+    "view_release_notes": "عرض تفاصيل التحديث"
+  },
+  "saved_games": {
+    "save_label": "حفظ المباراة",
+    "save_desc": "احفظ تقدمك لاستكمال المباراة لاحقًا",
+    "loading": "جارٍ التحميل…",
+    "play": "استكمال",
+    "save_status": {
+      "saving": "جارٍ الحفظ…",
+      "saved": "حُفظت المباراة",
+      "request_failed": "تعذر الحفظ. حاول مرة أخرى."
+    },
+    "error": {
+      "not_found": "تعذر العثور على الحفظ.",
+      "load_failed": "تعذر استكمال المباراة.",
+      "unreadable": "ملف الحفظ غير صالح أو غير متوافق مع هذا الإصدار.",
+      "not_singleplayer": "يمكن استكمال المباريات الفردية فقط.",
+      "download_failed": "تعذر تنزيل ملف الحفظ."
+    }
+  },
+  "heads_up_message": {
+    "choose_spawn": "اختر موقع البداية",
+    "choose_spawn_spectator": "يختار اللاعبون مواقع البداية",
+    "dont_show_again": "عدم الإظهار مجددًا",
+    "random_spawn": "جارٍ اختيار موقع عشوائي للبداية…",
+    "random_spawn_spectator": "البداية العشوائية مفعّلة",
+    "singleplayer_game_paused": "المباراة متوقفة مؤقتًا",
+    "multiplayer_game_paused": "أوقف المضيف المباراة مؤقتًا",
+    "pvp_immunity_active": "الحماية من هجمات اللاعبين مفعّلة لمدة {seconds} ثانية",
+    "ffa_collusion": "يُمنع الاتفاق على التحالف قبل بداية مباراة الكل ضد الكل"
+  },
+  "tutorial": {
+    "title": "دليل اللعب",
+    "skip": "تخطَّ",
+    "go_to": "اذهب إلى",
+    "got_it": "فهمت",
+    "close": "إغلاق الدليل",
+    "complete": "أصبحت جاهزًا للعب.",
+    "hide_for_game": "إخفاء لهذه المباراة",
+    "never_show": "عدم الإظهار مجددًا",
+    "step_counter": "الخطوة {current} من {total}",
+    "step": {
+      "spawn": "اختر موقع البداية على الخريطة.",
+      "spawn_wait": "اخترت موقعك. يمكنك تغييره حتى تبدأ المباراة.",
+      "attack_wilderness": "تحدد الحلقة حدود موقعك. انقر أرضًا محايدة ملاصقة للتوسع.",
+      "attack_ratio": "يحدد الشريط نسبة قواتك المشاركة في كل هجوم.",
+      "troops": "تابع عدد القوات واترك لها وقتًا للتعافي بين الهجمات."
+    },
+    "step_touch": {
+      "spawn": "المس الخريطة لاختيار موقع البداية.",
+      "attack_wilderness": "المس الأرض المحايدة بجانبك، ثم اضغط رمز السيف للتوسع."
+    }
+  },
+  "username": {
+    "tag": "الوسم",
+    "verified_use": "الاسم الموثّق",
+    "enter_username": "اسم القائد",
+    "random_name_label": "اختر اسمًا عشوائيًا",
+    "random_name": "اسم عشوائي"
+  },
+  "user_setting": {
+    "title": "الإعدادات",
+    "tab_gameplay": "اللعب",
+    "tab_graphics": "الرسومات",
+    "tab_audio": "الصوت",
+    "tab_display": "العرض",
+    "tab_keybinds": "الاختصارات",
+    "tab_crowd_control": "التحكم بالحشود"
+  }
+}

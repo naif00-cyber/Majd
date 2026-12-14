@@ -1,0 +1,117 @@
+@font-face {
+  font-family: Tajawal;
+  src: url("/majd/tajawal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --majd-ground: #151714;
+  --majd-surface: #20231e;
+  --majd-line: #635640;
+  --majd-ink: #efe5d3;
+  --majd-gold: #dcb87d;
+}
+html[lang="ar"] body { font-family: Tajawal, system-ui, sans-serif; }
+html body:not(.in-game) { background: var(--majd-ground) !important; }
+.majd-home {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: min(780px, 100svh);
+  max-width: 1440px;
+  width: 100%;
+  margin: auto;
+  padding: clamp(24px, 7vw, 110px);
+  box-sizing: border-box;
+  color: var(--majd-ink);
+  font-family: Tajawal, system-ui, sans-serif;
+}
+.majd-home::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 34% 0 0;
+  background: url("/majd/cover.webp") center center / cover no-repeat;
+  mask-image: linear-gradient(to right, black 70%, transparent);
+  pointer-events: none;
+}
+.majd-home > :is(header, section, game-mode-selector, footer) {
+  width: min(100%, 330px);
+}
+.majd-header { display: flex; justify-content: space-between; align-items: center; }
+.majd-header img { width: 42px; height: 42px; border-radius: 10px; }
+.majd-header button, .majd-secondary {
+  color: var(--majd-ink); border: 1px solid var(--majd-line);
+  border-radius: 4px; padding: 8px 14px; min-height: 44px;
+  background: var(--majd-surface);
+}
+.majd-hero { margin: 26px 0 20px; padding: 18px 0; border-block: 1px solid var(--majd-line); }
+.majd-kicker { color: var(--majd-gold); font-size: 14px; }
+.majd-hero h1 { margin: 0; font: bold clamp(60px, 7vw, 106px)/1.2 Georgia, serif; color: var(--majd-gold); }
+.majd-hero p { margin: 8px 0 0; font-size: 18px; line-height: 1.45; }
+.majd-identity { padding: 0 0 12px; }
+.majd-identity label { display: block; margin-bottom: 5px; font-size: 14px; }
+.majd-actions { display: grid; gap: 10px; }
+.majd-play {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 48px; width: 100%; padding: 9px 15px; border-radius: 4px;
+  background: var(--majd-gold); color: #231b10; font-weight: 700; font-size: 18px;
+}
+.majd-home button:disabled { opacity: .55; cursor: default; }
+.majd-home button, .majd-panel button { transition: filter 160ms ease; }
+.majd-home button:hover:not(:disabled), .majd-panel button:hover { filter: brightness(1.15); }
+.majd-home button:focus-visible, .majd-panel button:focus-visible { outline: 2px solid var(--majd-gold); outline-offset: 2px; }
+.majd-footer { margin-top: 22px; font-size: 12px; color: #d2c7b5; }
+.majd-panel {
+  direction: rtl; color: var(--majd-ink); padding: 10px;
+  background: var(--majd-surface); border: 1px solid var(--majd-line); border-radius: 5px;
+}
+.majd-panel button, .majd-panel input:not([type="color"]), .majd-panel select {
+  color: var(--majd-ink); background: var(--majd-ground); border: 1px solid var(--majd-line);
+  border-radius: 4px; padding: 6px 10px;
+}
+.majd-economy { font-size: 13px; margin-bottom: 4px; padding: 5px 8px; }
+.majd-economy-line { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.majd-economy button { min-height: 32px; }
+.in-game [data-control-panel] { background-color: var(--majd-ground) !important; }
+.in-game unit-display button { border-color: var(--majd-line) !important; }
+html[lang="ar"] :is(single-player-modal, #page-settings, #game-settings, settings-modal) { direction: rtl; }
+:is(#page-settings, #game-settings, settings-modal, single-player-modal) input[type="range"] { accent-color: var(--majd-gold); }
+@media (max-width: 700px) {
+  .majd-home { min-height: auto; padding: min(49vw, 30svh) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)); }
+  .majd-home::before { inset: 0 0 auto; height: min(67vw, 40svh); background-position: 50% 36%; mask-image: linear-gradient(black 54%, transparent); }
+  .majd-home > :is(header, section, game-mode-selector, footer) { width: 100%; }
+  .majd-hero { margin: 12px 0; padding: 10px 0; }
+  .majd-hero h1 { font-size: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .majd-home button, .majd-panel button { transition: none; }
+}
+.majd-import { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px; }
+.majd-import input { max-width: 100%; font: inherit; }
+.majd-import input::file-selector-button {
+  color: var(--majd-ground); background: var(--majd-gold); border: 0;
+  padding: 5px 9px; margin-inline-end: 8px; border-radius: 3px; font: inherit;
+}
+html[lang="ar"] :is(#page-settings, #game-settings) h2 { color: var(--majd-gold); }
+o-modal::part(surface) {
+  background: var(--majd-surface);
+  color: var(--majd-ink);
+  border-color: var(--majd-line);
+  backdrop-filter: none;
+}
+@media (min-width: 1024px) {
+  o-modal::part(surface) { border-radius: 7px; }
+}
+body:not(.in-game):not(.page-open) main-layout > main:has(.majd-home) {
+  padding: 0;
+}
+body:not(.in-game):not(.page-open) main-layout > main > div:has(.majd-home) {
+  max-width: none;
+  padding-inline: 0;
+}
+body:not(.in-game):not(.page-open):has(.majd-footer) .majd-source-credit {
+  display: none !important;
+}
+.majd-home input { color: var(--majd-ink); }
