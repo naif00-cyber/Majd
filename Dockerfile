@@ -9,6 +9,7 @@ RUN npm install --global --ignore-scripts npm@12.1.0 && npm run inst
 ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN python3 /app/scripts/arabia.py /app/engine && npm run gen-maps -- --maps=world --workers=1
 RUN node /app/scripts/arabia-rules.mjs /app/engine
+RUN python3 /app/scripts/brand.py /app/engine
 RUN npm run build-prod
 RUN cp /app/scripts/render-preview.ts ./render-preview.ts && GAME_ENV=dev DOMAIN=localhost GIT_COMMIT=c2452ed24238ede7525fd623bdb33a49562eefbd TURNSTILE_SITE_KEY=1x00000000000000000000AA ./node_modules/.bin/tsx render-preview.ts
 FROM nginx:alpine
