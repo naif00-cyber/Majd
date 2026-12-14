@@ -1,0 +1,19 @@
+name: Verify MAJD engine integration
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: npm install --global --ignore-scripts npm@12.1.0
+      - run: bash scripts/prepare.sh
+      - run: git -C engine diff --stat
